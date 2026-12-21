@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeluxeFilms</title>
+    <link rel="shortcut icon" href="./styles/images/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="./styles/images/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <meta name="description" content="Creación de videos a medida">
+    <meta property="og:site_name" content="DeluxeFilms">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="DeluxeFilms">
+    <meta property="og:description" content="Creación de videos a medida">
+
+    <style>
+        /* ===== RESET Y BASE ===== */
+        * { box-sizing: border-box; }
+        html { background-color: #0a061d; font-family: 'Segoe UI', Arial, sans-serif; }
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: radial-gradient(circle at 30% 20%, #1e215d, #3a2d6f 40%, #0d1b2a 100%) !important;
+            background-size: 300% 300% !important;
+            color: #fff;
+        }
+        a { text-decoration: none; }
+        h1, h2, h3, p { color: #fff; margin: 20px 0; }
+
+        /* ===== HEADER ===== */
+        header {
+            height: 78px;
+            width: 100%;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            background: rgba(10, 6, 29, 0.55);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        header a.logo-link {
+            display: flex;
+            align-items: center;
+            color: white !important;
+            cursor: pointer;
+        }
+        header a.logo-link img {
+            height: 30px;
+            width: 30px;
+            object-fit: cover;
+        }
+        header a.logo-link p {
+            font-weight: bold;
+            background: linear-gradient(180deg,#fff 0%,#ebe5fb 50%,#dbdbdb 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 20px;
+            margin: 0 0 0 10px;
+        }
+        .header-cta {
+            background: linear-gradient(94deg,#c764ec,#4a36b1);
+            border: none;
+            border-radius: 45px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 15px;
+            padding: 10px 24px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 14px rgba(199,100,236,0.35);
+        }
+        .header-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(199,100,236,0.55);
+        }
+
+        /* ===== CANVAS ESTRELLAS ===== */
+        #canvas {
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            margin: 0;
+            top: 0;
+            z-index: 5;
+            position: fixed;
+            mix-blend-mode: screen;
+            opacity: 1;
+            pointer-events: none;
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            width: 95%;
+            max-width: 1430px;
+            margin: 25px auto 0;
+            user-select: none;
+            position: relative;
+            z-index: 6;
+        }
+        .container-land { width: 100%; }
+
+        .hero-grid {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+        }
+        .header__text-container {
+            flex: 1 1 380px;
+            min-width: 280px;
+        }
+        .header__text-container h1 {
+            font-size: clamp(2rem, 5.5vw, 3.6rem);
+            line-height: 1.2;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(90deg,#fff,#c764ec);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .header__text-container h3 {
+            max-width: 460px;
+            font-weight: 400;
+            color: #cfc9e6;
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+        .button-index-2 {
+            background-color: white;
+            color: black;
+            border: 1px solid black;
+            border-radius: 20px;
+            padding: 12px 26px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 8px;
+        }
+        .button-index-2:hover {
+            background: #c764ec;
+            color: #fff;
+            border-color: #c764ec;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(199,100,236,0.5);
+        }
+
+        /* ===== 3 TARJETAS: ratio natural garantizado, max-width 190px por card ===== */
+        .hero-cards {
+            flex: 1 1 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 280px;
+            gap: 0;
+            flex-wrap: nowrap;
+            padding: 10px 10px;
+            width: 100%;
+            overflow: hidden;
+            height: auto;
+            max-height: none;
+        }
+        .hero-card {
+            flex: 0 1 auto;
+            max-width: 190px;
+            min-width: 0;
+            position: relative;
+            animation: floatCard 4s ease-in-out infinite;
+            transition: transform 0.35s ease;
+        }
+        .hero-card img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+            border: 1px solid rgba(255,255,255,0.15);
+            object-fit: contain;
+        }
+        .hero-card:hover {
+            transform: scale(1.05);
+            z-index: 10 !important;
+            animation-play-state: paused;
+        }
+        .hero-card:hover img {
+            box-shadow: 0 14px 34px rgba(143,55,255,0.55);
+        }
+        .hero-card.card-1 { animation-delay: 0s; z-index: 1; }
+        .hero-card.card-2 { animation-delay: -1.3s; z-index: 2; margin-left: clamp(-60px, -4vw, -18px); }
+        .hero-card.card-3 { animation-delay: -2.6s; z-index: 3; margin-left: clamp(-70px, -5vw, -22px); }
+
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+        }
+
+        /* ===== TÍTULOS DE SECCIÓN ===== */
+        .section-title {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+            text-align: center;
+            font-size: 28px;
+            margin: 60px 10px 30px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+        .section-title span.accent {
+            color: #fff;
+            background-color: rgb(207, 15, 15);
+            padding: 5px 14px;
+            border-radius: 10px;
+            box-shadow: 0 4px 14px rgba(207,15,15,0.4);
+        }
+
+        /* ===== PORTAFOLIO: 6 SECCIONES ===== */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 28px;
+            max-width: 1200px;
+            margin: 0 auto 80px;
+            padding: 0 20px;
+        }
+        .portfolio-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 5px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .portfolio-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 32px rgba(143,55,255,0.35);
+            border-color: rgba(199,100,236,0.6);
+        }
+        .portfolio-card video {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #000;
+            display: block;
+        }
+        .portfolio-card .card-label {
+            padding: 16px 18px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .portfolio-card .card-label i {
+            color: #c764ec;
+            font-size: 16px;
+        }
+
+        /* ===== CARRUSEL 2D HORIZONTAL EN BUCLE INFINITO ===== */
+        .carousel2d-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 549px;
+            margin: 0 auto 100px;
+            padding: 0 60px;
+        }
+        .carousel2d-viewport {
+            overflow: hidden;
+            border-radius: 5px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.03);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+        .carousel2d-track {
+            display: flex;
+            transition: transform 0.55s cubic-bezier(0.4, 0.0, 0.2, 1);
+            will-change: transform;
+        }
+        .carousel2d-slide {
+            flex: 0 0 100%;
+            width: 100%;
+            position: relative;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .carousel2d-slide img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+        .carousel2d-slide::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(0,0,0,0) 50%, rgba(0,0,0,0.55) 100%);
+            pointer-events: none;
+            border-radius: 5px;
+        }
+        .carousel2d-slide .slide-label {
+            position: absolute;
+            bottom: 16px;
+            left: 20px;
+            z-index: 2;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .carousel2d-slide .slide-label i { color: #c764ec; }
+
+        /* Flechas MUY VISIBLES */
+        .boton-12345 {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #cf0f0f, #ff3b3b);
+            border: 2px solid #fff;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(207,15,15,0.6), 0 0 0 4px rgba(255,255,255,0.12);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            z-index: 20;
+            color: #fff;
+            font-size: 22px;
+            font-weight: bold;
+            line-height: 1;
+            padding: 0;
+            animation: pulseArrow 2s infinite;
+        }
+        .boton-12345:hover {
+            background: linear-gradient(135deg, #ff3b3b, #cf0f0f);
+            transform: translateY(-50%) scale(1.12);
+            box-shadow: 0 8px 26px rgba(255,0,0,0.85), 0 0 0 6px rgba(255,255,255,0.2);
+        }
+        .boton-left-12345 { left: -8px; }
+        .boton-right-12345 { right: -8px; }
+
+        @keyframes pulseArrow {
+            0%, 100% { box-shadow: 0 6px 20px rgba(207,15,15,0.6), 0 0 0 4px rgba(255,255,255,0.12); }
+            50% { box-shadow: 0 6px 24px rgba(255,0,0,0.85), 0 0 0 8px rgba(255,255,255,0.2); }
+        }
+
+        /* Indicador "clic aquí" */
+        .carousel-hint {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+            color: #b9b3d6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: 0.5px;
+        }
+        .carousel-hint i {
+            color: #ff3b3b;
+            animation: bounceHint 1.5s infinite;
+        }
+        @keyframes bounceHint {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(4px); }
+        }
+
+        /* Puntos indicadores */
+        .carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .carousel-dots .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+        .carousel-dots .dot.active {
+            background: #c764ec;
+            transform: scale(1.25);
+            box-shadow: 0 0 8px rgba(199,100,236,0.8);
+        }
+
+        /* ===== FOOTER ===== */
+        footer { margin-top: auto; text-align: center; }
+        .footer-row {
+            display: flex;
+            position: relative;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+            background-color: #010009;
+            z-index: 5;
+            bottom: 0px;
+            padding: 0 16px;
+        }
+        .leftfooter a { display: flex; flex-direction: row; align-items: center; }
+        .leftfooter p {
+            font-weight: bold;
+            background: linear-gradient(180deg,#fff 0%,#ebe5fb 50%,#dbdbdb 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 19px;
+            margin: auto;
+            margin-left: 10px;
+        }
+        .rightfooter { display: flex; flex-direction: row; margin-right: 16px; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 800px) {
+            .carousel2d-wrapper { padding: 0 50px; }
+        }
+        @media (max-width: 600px) {
+            header { padding: 0 14px; }
+            header a.logo-link p { font-size: 17px; }
+            .header-cta { padding: 8px 16px; font-size: 13px; }
+            .portfolio-grid { grid-template-columns: 1fr; gap: 20px; }
+            .carousel2d-wrapper { padding: 0 40px; }
+            .boton-12345 { width: 46px; height: 46px; font-size: 18px; }
+            .boton-left-12345 { left: -6px; }
+            .boton-right-12345 { right: -6px; }
+        }
+        @media (max-width: 400px) {
+            .carousel2d-wrapper { padding: 0 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header>
+        <a class="logo-link" href="./">
+            <img src="./styles/images/logo.png" alt="Logo DeluxeFilms">
+            <p>DeluxeFilms</p>
+        </a>
+        <button class="header-cta" onclick="document.getElementById('portafolio-video').scrollIntoView({behavior:'smooth'})">
+            Ver portafolio
+        </button>
+    </header>
+
+    <!-- ===== CANVAS ESTRELLAS ===== -->
+    <canvas id="canvas"></canvas>
+    <script>
+        const canvas = document.getElementById("canvas");
+        const c = canvas.getContext("2d");
+        let w = window.innerWidth;
+        let h = window.innerHeight;
+
+        const setCanvasExtents = () => {
+            canvas.width = w;
+            canvas.height = h;
+        };
+        setCanvasExtents();
+
+        window.onresize = () => {
+            w = window.innerWidth;
+            h = window.innerHeight;
+            setCanvasExtents();
+        };
+
+        const makeStars = count => {
+            const out = [];
+            for (let i = 0; i < count; i++) {
+                out.push({
+                    x: Math.random() * 1600 - 800,
+                    y: Math.random() * 900 - 450,
+                    z: Math.random() * 1000
+                });
+            }
+            return out;
+        };
+        let stars = makeStars(5000);
+
+        const clear = () => {
+            c.fillStyle = "black";
+            c.fillRect(0, 0, canvas.width, canvas.height);
+        };
+
+        const putPixel = (x, y, brightness) => {
+            const intensity = brightness * 255;
+            c.fillStyle = "rgb(" + intensity + "," + intensity + "," + intensity + ")";
+            c.fillRect(x, y, 1, 1);
+        };
+
+        const moveStars = distance => {
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                s.z -= distance;
+                while (s.z <= 1) s.z += 1000;
+            }
+        };
+
+        let prevTime;
+        const init = time => {
+            prevTime = time;
+            requestAnimationFrame(tick);
+        };
+
+        const tick = time => {
+            let elapsed = time - prevTime;
+            prevTime = time;
+            moveStars(elapsed * 0.02);
+            clear();
+            const cx = w / 2;
+            const cy = h / 2;
+            for (let i = 0; i < stars.length; i++) {
+                const star = stars[i];
+                const x = 2 * cx + star.x / (star.z * 0.001);
+                const y = 2 * cy + star.y / (star.z * 0.001);
+                if (x < 0 || x >= w || y < 0 || y >= h) continue;
+                const d = star.z / 1000.0;
+                const b = 1 - d * d;
+                putPixel(x, y, b);
+            }
+            requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(init);
+
+        window.addEventListener('resize', function () {
+            w = window.innerWidth;
+            h = window.innerHeight;
+            setCanvasExtents();
+        });
+    </script>
+
+    <!-- ===== HERO ===== -->
+    <div class="hero">
+        <div class="container-land">
+            <div class="hero-grid">
+                <div class="header__text-container">
+                    <h1 id="land-description">Creación de videos para redes sociales</h1>
+                    <h3>Contáctanos para crearte el video que desees.</h3>
+                    <button class="button-index-2" onclick="document.getElementById('portafolio-video').scrollIntoView({behavior:'smooth'})">
+                        Ver portafolio
+                    </button>
+                </div>
+
+                <!-- 3 TARJETAS: ratio natural garantizado, max-width 190px por card -->
+                <div class="hero-cards">
+                    <div class="hero-card card-1"><img src="./styles/images/canal_fitness_2.jpg" alt="Nicho fitness"></div>
+                    <div class="hero-card card-2"><img src="./styles/images/canal_documentales_2.jpg" alt="Nicho deporte"></div>
+                    <div class="hero-card card-3"><img src="./styles/images/canal_finanzas_2.jpg" alt="Nicho finanzas"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== PORTAFOLIO: 6 SECCIONES ===== -->
+        <div id="portafolio-video" class="section-title">
+            Portafolio <span class="accent">Video</span>
+        </div>
+
+        <div class="portfolio-grid">
+            <div class="portfolio-card">
+                <video controls preload="metadata" oncontextmenu="return false" controlsList="nodownload">
+                    <source src="./styles/images/ajedrez_ia.mp4" type="video/mp4">
+                </video>
+                <div class="card-label"><i class="fas fa-film"></i> IA + motion graphics</div>
+            </div>
+            <div class="portfolio-card">
+                <video controls preload="metadata" oncontextmenu="return false" controlsList="nodownload">
+                    <source src="./styles/images/emprendimiento.mp4" type="video/mp4">
+                </video>
+                <div class="card-label"><i class="fas fa-film"></i> Emprendimiento</div>
+            </div>
+            <div class="portfolio-card">
+                <video controls preload="metadata" oncontextmenu="return false" controlsList="nodownload">
+                    <source src="./styles/images/motion_graphics.mp4" type="video/mp4">
+                </video>
+                <div class="card-label"><i class="fas fa-film"></i> Motion graphics puro</div>
+            </div>
+            <div class="portfolio-card">
+                <video controls preload="metadata" oncontextmenu="return false" controlsList="nodownload">
+                    <source src="./styles/images/subtitulos_anuncio.mp4" type="video/mp4">
+                </video>
+                <div class="card-label"><i class="fas fa-film"></i> Subtitulos</div>
+            </div>
+            <div class="portfolio-card">
+                <video controls preload="metadata" oncontextmenu="return false" controlsList="nodownload">
+                    <source src="./styles/images/real_state.mp4" type="video/mp4">
+                </video>
+                <div class="card-label"><i class="fas fa-film"></i> Inmobiliario</div>
+            </div>
+            <div class="portfolio-card">
+                <video controls preload="metadata" oncontextmenu="return false" controlsList="nodownload">
+                    <source src="./styles/images/eventos.mp4" type="video/mp4">
+                </video>
+                <div class="card-label"><i class="fas fa-film"></i> Eventos</div>
+            </div>
+        </div>
+
+        <!-- ===== CARRUSEL 2D HORIZONTAL EN BUCLE INFINITO ===== -->
+        <h2 class="section-title">Algunos nichos</h2>
+
+        <div class="carousel2d-wrapper">
+            <div class="carousel2d-viewport">
+                <div class="carousel2d-track" id="carousel2dTrack">
+                    <div class="carousel2d-slide">
+                        <img src="./styles/images/canal_documentales_2.jpg" alt="Nicho documentales">
+                        <div class="slide-label"><i class="fas fa-video"></i> Reels virales</div>
+                    </div>
+                    <div class="carousel2d-slide">
+                        <img src="./styles/images/canal_fitness_2.jpg" alt="Nicho fitness">
+                        <div class="slide-label"><i class="fas fa-video"></i> Fitness</div>
+                    </div>
+                    <div class="carousel2d-slide">
+                        <img src="./styles/images/canal_deporte_2.jpg" alt="Nicho deporte">
+                        <div class="slide-label"><i class="fas fa-video"></i> Real state</div>
+                    </div>
+                    <div class="carousel2d-slide">
+                        <img src="./styles/images/canal_finanzas_2.jpg" alt="Nicho finanzas">
+                        <div class="slide-label"><i class="fas fa-video"></i> Motion Graphics</div>
+                    </div>
+                </div>
+            </div>
+            <button class="boton-12345 boton-left-12345" onclick="moverCarrusel(-1)" aria-label="Anterior nicho">&#9664;</button>
+            <button class="boton-12345 boton-right-12345" onclick="moverCarrusel(1)" aria-label="Siguiente nicho">&#9654;</button>
+
+            <div class="carousel-dots" id="carouselDots"></div>
+            <div class="carousel-hint">
+                <i class="fas fa-hand-pointer"></i> Haz clic en las flechas o en los puntos para navegar
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer>
+        <div class="footer-row">
+            <div class="leftfooter">
+                <a href="/">
+                    <img src="./styles/images/logo.png" style="width:30px;height:30px;" alt="Logo">
+                    <p>DeluxeFilms</p>
+                </a>
+            </div>
+            <div class="rightfooter"></div>
+        </div>
+    </footer>
+
+    <script>
+        /* ===== CARRUSEL 2D EN BUCLE INFINITO ===== */
+        const track = document.getElementById('carousel2dTrack');
+        const slides = track.querySelectorAll('.carousel2d-slide');
+        const dotsContainer = document.getElementById('carouselDots');
+        const totalSlides = slides.length;
+        let currentIndex = 0;
+        let isAnimating = false;
+
+        slides.forEach((_, i) => {
+            const dot = document.createElement('button');
+            dot.className = 'dot' + (i === 0 ? ' active' : '');
+            dot.setAttribute('aria-label', 'Ir al nicho ' + (i + 1));
+            dot.addEventListener('click', () => irASlide(i));
+            dotsContainer.appendChild(dot);
+        });
+        const dots = dotsContainer.querySelectorAll('.dot');
+
+        function actualizarDots() {
+            dots.forEach((d, i) => d.classList.toggle('active', i === currentIndex));
+        }
+
+        function irASlide(index) {
+            if (isAnimating) return;
+            isAnimating = true;
+            currentIndex = (index + totalSlides) % totalSlides;
+            track.style.transition = 'transform 0.55s cubic-bezier(0.4, 0.0, 0.2, 1)';
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+            actualizarDots();
+            setTimeout(() => { isAnimating = false; }, 560);
+        }
+
+        function moverCarrusel(direccion) {
+            if (isAnimating) return;
+            isAnimating = true;
+
+            if (direccion === 1) {
+                if (currentIndex === totalSlides - 1) {
+                    const clone = slides[0].cloneNode(true);
+                    track.appendChild(clone);
+                    track.style.transition = 'transform 0.55s cubic-bezier(0.4, 0.0, 0.2, 1)';
+                    track.style.transform = `translateX(-${totalSlides * 100}%)`;
+                    setTimeout(() => {
+                        track.style.transition = 'none';
+                        track.removeChild(clone);
+                        currentIndex = 0;
+                        track.style.transform = `translateX(0)`;
+                        actualizarDots();
+                        void track.offsetWidth;
+                        track.style.transition = 'transform 0.55s cubic-bezier(0.4, 0.0, 0.2, 1)';
+                        isAnimating = false;
+                    }, 560);
+                } else {
+                    currentIndex++;
+                    track.style.transition = 'transform 0.55s cubic-bezier(0.4, 0.0, 0.2, 1)';
+                    track.style.transform = `translateX(-${currentIndex * 100}%)`;
+                    actualizarDots();
+                    setTimeout(() => { isAnimating = false; }, 560);
+                }
+            } else {
+                if (currentIndex === 0) {
+                    const clone = slides[totalSlides - 1].cloneNode(true);
+                    track.insertBefore(clone, track.firstChild);
+                    track.style.transition = 'none';
+                    track.style.transform = `translateX(-100%)`;
+                    void track.offsetWidth;
+                    track.style.transition = 'transform 0.55s cubic-bezier(0.4, 0.0, 0.2, 1)';
+                    track.style.transform = `translateX(0)`;
+                    setTimeout(() => {
+                        track.removeChild(clone);
+                        currentIndex = totalSlides - 1;
+                        track.style.transition = 'none';
+                        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+                        actualizarDots();
+                        void track.offsetWidth;
+                        track.style.transition = 'transform 0.55s cubic-bezier(0.4, 0.0, 0.2, 1)';
+                        isAnimating = false;
+                    }, 560);
+                } else {
+                    currentIndex--;
+                    track.style.transition = 'transform 0.55s cubic-bezier(0.4, 0.0, 0.2, 1)';
+                    track.style.transform = `translateX(-${currentIndex * 100}%)`;
+                    actualizarDots();
+                    setTimeout(() => { isAnimating = false; }, 560);
+                }
+            }
+        }
+
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const viewport = document.querySelector('.carousel2d-viewport');
+        viewport.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        viewport.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                moverCarrusel(diff > 0 ? 1 : -1);
+            }
+        }, { passive: true });
+    </script>
+<script>
+    /* ===== Pausar los demás videos al dar play a uno ===== */
+    const portfolioVideos = document.querySelectorAll('.portfolio-card video');
+    portfolioVideos.forEach(video => {
+        video.addEventListener('play', () => {
+            portfolioVideos.forEach(other => {
+                if (other !== video && !other.paused) {
+                    other.pause();
+                }
+            });
+        });
+    });
+</script>
+    <script src="./styles/dynamic_content_general.js"></script>
+</body>
+</html>
